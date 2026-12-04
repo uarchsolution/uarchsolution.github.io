@@ -385,9 +385,5 @@
   },
   "logoLockup": "",
   "logoMark": "",
-  "heroImage": "",
-  "gate": {
-    "salt": "c9f88cc62d84b50b366a9b7f5ed66906",
-    "hash": "036a47515520a6388535a3a4339cc4930ee78e72cd084f02cc807cb774209d9a"
-  }
+  "heroImage": ""
 }
