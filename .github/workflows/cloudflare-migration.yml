@@ -1,0 +1,70 @@
+name: UAS Cloudflare Pages migration
+on:
+  push:
+    branches: [infra/cloudflare-migration]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: uas-cloudflare-migration
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/infra/cloudflare-migration'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Stage and validate static website
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/uas-site"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/uas-site"
+          cd "$RUNNER_TEMP/uas-site"
+          rm -rf .github CNAME
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path.cwd()
+          for page in ['index.html','404.html','about/index.html','portfolio/index.html','interior/index.html','services/index.html','contact/index.html','calculator/index.html','coverage/index.html','robots.txt','sitemap.xml']:
+              assert (root/page).is_file(), page
+          projects = json.loads((root/'studio.json').read_text())['projects']
+          assert len(projects) >= 16
+          assert len({p['id'] for p in projects}) == len(projects)
+          for p in projects:
+              path = p['img']
+              assert path.startswith('/media/'), path
+              file = root/path.lstrip('/')
+              assert file.is_file() and file.stat().st_size > 0, path
+              if file.suffix == '.webp':
+                  header = file.read_bytes()[:12]
+                  assert header[:4] == b'RIFF' and header[8:12] == b'WEBP', path
+          print('Static checks passed:', len(projects), 'portfolio entries')
+          PY
+      - name: Create or validate free Pages project and deploy
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$CLOUDFLARE_API_TOKEN" || -z "$CLOUDFLARE_ACCOUNT_ID" ]]; then
+            echo "::error::Set the two Cloudflare Actions secrets before deployment."
+            exit 1
+          fi
+          [[ "$CLOUDFLARE_ACCOUNT_ID" =~ ^[0-9a-f]{32}$ ]] || { echo "::error::Invalid account ID"; exit 1; }
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects"
+          response="$RUNNER_TEMP/cf-project.json"
+          status=$(curl -sS -o "$response" -w '%{http_code}' -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api/uas-website")
+          if [[ "$status" == 404 ]]; then
+            curl -fsS -o "$response" -X POST "$api" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H 'Content-Type: application/json' --data '{"name":"uas-website","production_branch":"main"}'
+          elif [[ "$status" != 200 ]]; then
+            echo "::error::Cloudflare project lookup failed (HTTP $status)"
+            exit 1
+          fi
+          jq -e '.success == true and .result.name == "uas-website" and .result.production_branch == "main" and .result.source == null and ((.result.domains // []) | all(endswith(".pages.dev")))' "$response" >/dev/null || { echo "::error::Existing project does not match the expected direct-upload test project or has a custom domain"; exit 1; }
+          npx --yes wrangler@4.50.0 pages deploy "$RUNNER_TEMP/uas-site" --project-name=uas-website --branch=main
+          echo "Cloudflare deployment submitted. No DNS changes performed."
