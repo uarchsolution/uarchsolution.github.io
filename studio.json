@@ -258,6 +258,90 @@
       "area": "2,800 sft",
       "features": "LED façade, balconies, parking",
       "status": "Render"
+    },
+    {
+      "id": "uas-exterior-layered-balcony",
+      "img": "/media/portfolio/uas-exterior-layered-balcony.webp",
+      "title": "Layered Balcony Residence",
+      "cat": "Exterior",
+      "type": "Residential",
+      "floors": "Not specified",
+      "style": "Contemporary",
+      "area": "Not specified",
+      "features": "Layered balconies, terracotta accents, stone textures and rooftop greenery.",
+      "status": "3D Visualization"
+    },
+    {
+      "id": "uas-exterior-vertical-frame",
+      "img": "/media/portfolio/uas-exterior-vertical-frame.webp",
+      "title": "Vertical Frame Residence",
+      "cat": "Exterior",
+      "type": "Residential",
+      "floors": "Not specified",
+      "style": "Contemporary",
+      "area": "Not specified",
+      "features": "Vertical white frames, warm accent walls, recessed balconies and roof pergola.",
+      "status": "3D Visualization"
+    },
+    {
+      "id": "uas-exterior-brick-concrete",
+      "img": "/media/portfolio/uas-exterior-brick-concrete.webp",
+      "title": "Brick & Concrete Residence",
+      "cat": "Exterior",
+      "type": "Residential",
+      "floors": "Not specified",
+      "style": "Contemporary",
+      "area": "Not specified",
+      "features": "Exposed brick, concrete-look panels, tall glazing and planted terraces.",
+      "status": "3D Visualization"
+    },
+    {
+      "id": "uas-exterior-brick-tower",
+      "img": "/media/portfolio/uas-exterior-brick-tower.webp",
+      "title": "Brick & Greenery Apartment",
+      "cat": "Exterior",
+      "type": "Residential",
+      "floors": "Not specified",
+      "style": "Contemporary",
+      "area": "Not specified",
+      "features": "Vertical brick planes, recessed balconies, planted terraces and rooftop canopy.",
+      "status": "3D Visualization"
+    },
+    {
+      "id": "uas-exterior-terrace-apartment",
+      "img": "/media/portfolio/uas-exterior-terrace-apartment.webp",
+      "title": "Terrace Apartment Residence",
+      "cat": "Exterior",
+      "type": "Residential",
+      "floors": "Not specified",
+      "style": "Modern",
+      "area": "Not specified",
+      "features": "Horizontal balcony frames, timber-look accents, dark railings and roof greenery.",
+      "status": "3D Visualization"
+    },
+    {
+      "id": "uas-exterior-brick-frame",
+      "img": "/media/portfolio/uas-exterior-brick-frame.webp",
+      "title": "Brick Frame Residence",
+      "cat": "Exterior",
+      "type": "Residential",
+      "floors": "Not specified",
+      "style": "Modern",
+      "area": "Not specified",
+      "features": "Brick-framed balconies, dark metal railings and vertical planting.",
+      "status": "3D Visualization"
+    },
+    {
+      "id": "uas-exterior-urban-apartment",
+      "img": "/media/portfolio/uas-exterior-urban-apartment.webp",
+      "title": "Urban Apartment Residence",
+      "cat": "Exterior",
+      "type": "Residential",
+      "floors": "Not specified",
+      "style": "Contemporary",
+      "area": "Not specified",
+      "features": "Layered massing, contrasting facade accents, balconies and landscape setting.",
+      "status": "3D Visualization"
     }
   ],
   "interiors": [
