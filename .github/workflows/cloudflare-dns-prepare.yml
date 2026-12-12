@@ -1,0 +1,74 @@
+name: UAS DNS migration preparation
+on:
+  push:
+    branches: [infra/cloudflare-migration]
+    paths: ['.github/workflows/cloudflare-dns-prepare.yml']
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: uas-dns-migration
+  cancel-in-progress: false
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/infra/cloudflare-migration'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify expected records and disable proxy on old hosting records
+        env:
+          CF_DNS_TOKEN: ${{ secrets.CLOUDFLARE_DNS_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os, json, urllib.request, urllib.parse, urllib.error, sys
+          token = os.environ.get('CF_DNS_TOKEN','')
+          account = os.environ.get('CF_ACCOUNT','')
+          domain = 'uarchsolution.com'
+          if not token or not account:
+              sys.exit('DNS token or account ID missing; no changes made')
+          def api(path, method='GET', data=None):
+              req = urllib.request.Request('https://api.cloudflare.com/client/v4'+path,
+                  data=None if data is None else json.dumps(data).encode(),
+                  headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'}, method=method)
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as res:
+                      result=json.load(res)
+              except urllib.error.HTTPError as e:
+                  sys.exit('Cloudflare API HTTP '+str(e.code))
+              if not result.get('success'):
+                  sys.exit('Cloudflare API rejected request')
+              return result['result']
+          zones = api('/zones?'+urllib.parse.urlencode({'name':domain}))
+          if len(zones)!=1 or zones[0].get('account',{}).get('id')!=account:
+              sys.exit('Expected zone/account not found; no changes made')
+          zone=zones[0]
+          if zone.get('status') not in ('pending','initializing'):
+              sys.exit('Zone is not pending activation; review current state before changing records')
+          path='/zones/'+zone['id']+'/dns_records'
+          records=api(path+'?per_page=200')
+          expected={('A',domain,'185.199.108.153'),('A',domain,'185.199.109.153'),('A',domain,'185.199.110.153'),('A',domain,'185.199.111.153'),('CNAME','www.'+domain,'uarchsolution.github.io')}
+          selected=[r for r in records if (r['type'],r['name'],r['content'].rstrip('.')) in expected]
+          actual={(r['type'],r['name'],r['content'].rstrip('.')) for r in records if r['name'] in (domain,'www.'+domain) and r['type'] in ('A','AAAA','CNAME')}
+          if actual!=expected or len(selected)!=5:
+              sys.exit('DNS differs from expected GitHub Pages configuration; no changes made')
+          if not any(r['type']=='TXT' and r['name']==domain and 'google-site-verification=' in r['content'] for r in records):
+              sys.exit('Google verification TXT missing; no changes made')
+          ns=zone.get('name_servers',[])
+          if len(ns)!=2:
+              sys.exit('Expected two Cloudflare nameservers; no changes made')
+          for r in selected:
+              if r.get('proxied'):
+                  updated=api(path+'/'+r['id'],'PATCH',{'proxied':False})
+                  if updated.get('proxied') is not False:
+                      sys.exit('Proxy change not confirmed; inspect records')
+          check=api(path+'?per_page=200')
+          before={(r['id'],r['type'],r['name'],r['content']) for r in records}
+          after={(r['id'],r['type'],r['name'],r['content']) for r in check}
+          if before!=after or any(r.get('proxied') for r in check if (r['type'],r['name'],r['content'].rstrip('.')) in expected):
+              sys.exit('Final DNS verification failed; inspect records')
+          print('Verified five GitHub hosting records are DNS only; all DNS records preserved.')
+          print('Zone status:',zone['status'])
+          for n in ns: print('Assigned nameserver:',n)
+          print('Registrar nameservers and hosting unchanged.')
+          PY
