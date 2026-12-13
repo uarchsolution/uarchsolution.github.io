@@ -342,6 +342,30 @@
       "area": "Not specified",
       "features": "Layered massing, contrasting facade accents, balconies and landscape setting.",
       "status": "3D Visualization"
+    },
+    {
+      "id": "uas-exterior-terracotta-residence",
+      "img": "/media/portfolio/uas-exterior-terracotta-residence.webp",
+      "title": "Terracotta Brick Residence",
+      "cat": "Exterior",
+      "type": "Residential",
+      "floors": "Not specified",
+      "style": "Contemporary",
+      "area": "Not specified",
+      "features": "Exposed brick accents and layered balconies.",
+      "status": "3D Visualization"
+    },
+    {
+      "id": "uas-anas-front-view",
+      "img": "/media/portfolio/uas-anas-front-view.webp",
+      "title": "Residential Exterior – Front View",
+      "cat": "Exterior",
+      "type": "Residential",
+      "floors": "Not specified",
+      "style": "Contemporary",
+      "area": "Not specified",
+      "features": "Central brick facade and dark balcony railings.",
+      "status": "3D Visualization"
     }
   ],
   "interiors": [
