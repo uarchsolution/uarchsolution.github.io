@@ -7,15 +7,27 @@ function clean(value) {
   if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).filter(([k])=>!blocked.has(k)).map(([k,v])=>[k,clean(v)]));
   return value;
 }
+function safeTree(value) {
+  if (Array.isArray(value)) return value.every(safeTree);
+  if (value !== null && typeof value === "object")
+    return Object.entries(value).every(([k,v]) => !blocked.has(k) && safeTree(v));
+  return typeof value !== "number" || Number.isFinite(value);
+}
 function sameShape(a,b) {
-  if (Array.isArray(a)) return Array.isArray(b);
-  if (a && typeof a==="object") return b && typeof b==="object" && !Array.isArray(b);
-  return typeof a===typeof b;
+  if (!safeTree(b)) return false;
+  if (a === null || b === null) return a === b;
+  if (Array.isArray(a)) return Array.isArray(b) &&
+    b.every(item => a.some(sample => sameShape(sample,item)));
+  if (typeof a === "object") return typeof b === "object" && !Array.isArray(b) &&
+    Object.keys(a).length === Object.keys(b).length &&
+    Object.keys(a).every(k => Object.hasOwn(b,k) && sameShape(a[k],b[k]));
+  return typeof a === typeof b;
 }
 function status(message){ $("status").textContent=message; }
 function show(){const key=$("section").value; $("value").value=JSON.stringify(draft[key],null,2);}
 function apply(){
   const key=$("section").value;
+  if (!Object.hasOwn(original,key)) throw Error("Unknown section.");
   const value=JSON.parse($("value").value);
   if(!sameShape(original[key],value)) throw Error("Content type must match the original.");
   draft[key]=clean(value);
