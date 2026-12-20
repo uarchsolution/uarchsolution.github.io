@@ -29,14 +29,18 @@ function apply(){
   const key=$("section").value;
   if (!Object.hasOwn(original,key)) throw Error("Unknown section.");
   const value=JSON.parse($("value").value);
-  if(!sameShape(original[key],value)) throw Error("Content type must match the original.");
+  if(!sameShape(original[key],value)) throw Error("Content structure must match the original. Empty source arrays require a reviewed schema before adding items.");
   draft[key]=clean(value);
 }
 function run(fn){try{fn()}catch(e){status(e.message)}}
 async function init(){
   const response=await fetch("../studio.json",{cache:"no-store",credentials:"omit"});
   if(!response.ok) throw Error("Content could not be loaded.");
-  original=clean(await response.json()); draft=structuredClone(original);
+  const source=await response.json();
+  if (!source || typeof source !== "object" || Array.isArray(source)) throw Error("Invalid content root.");
+  original=clean(source);
+  if (!safeTree(original) || Object.keys(original).length === 0) throw Error("Invalid content structure.");
+  draft=structuredClone(original);
   for(const key of Object.keys(original)){const option=document.createElement("option");option.value=key;option.textContent=key;$("section").append(option);}
   show(); $("controls").disabled=false; status("Draft loaded. No changes are published.");
 }
