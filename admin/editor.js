@@ -23,13 +23,32 @@ function sameShape(a,b) {
     Object.keys(a).every(k => Object.hasOwn(b,k) && sameShape(a[k],b[k]));
   return typeof a === typeof b;
 }
+function validateSection(key, value) {
+  const imagePath = v => typeof v === "string" && /^\/media\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.(?:png|jpe?g|webp|avif)$/i.test(v);
+  const nonempty = v => typeof v === "string" && v.trim().length > 0;
+  if (["projects","interiors"].includes(key)) {
+    const ids = new Set();
+    for (const item of value) {
+      if (!/^[a-z0-9][a-z0-9-]{0,79}$/.test(item.id) || ids.has(item.id)) throw Error("Invalid or duplicate card ID.");
+      ids.add(item.id);
+      if (key === "projects" && !imagePath(item.img)) throw Error("Project images must use a local /media/ raster image path.");
+      if (key === "interiors" && item.img !== "") throw Error("Interior cards are service-only until verified imagery is approved.");
+      for (const field of Object.keys(item)) if (field !== "img" && !nonempty(item[field])) throw Error("Required card field: " + field);
+    }
+  }
+  if (["logoLockup","logoMark","heroImage"].includes(key) && value !== "" && !imagePath(value)) throw Error("Use a local /media/ raster image path.");
+  if (["construction","design"].includes(key) && value.some(item => !Number.isFinite(item.rate) || item.rate <= 0)) throw Error("Rates must be positive finite numbers.");
+  if (["mapLat","mapLng"].includes(key) && (!nonempty(value) || !/^-?\d+(?:\.\d+)?$/.test(value) || Math.abs(Number(value)) > (key === "mapLat" ? 90 : 180))) throw Error("Invalid map coordinate.");
+}
 function status(message){ $("status").textContent=message; }
 function show(){const key=$("section").value; $("value").value=JSON.stringify(draft[key],null,2);}
 function apply(){
   const key=$("section").value;
   if (!Object.hasOwn(original,key)) throw Error("Unknown section.");
+  if ($("value").value.length > 1000000) throw Error("Section exceeds draft size limit.");
   const value=JSON.parse($("value").value);
   if(!sameShape(original[key],value)) throw Error("Content structure must match the original. Empty source arrays require a reviewed schema before adding items.");
+  validateSection(key,value);
   draft[key]=clean(value);
 }
 function run(fn){try{fn()}catch(e){status(e.message)}}
