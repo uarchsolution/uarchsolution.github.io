@@ -1,1 +1,38 @@
-import{O as e,T as t,b as n,d as r,g as i,t as a,u as o,w as s,x as c}from"./index-C8Z3Ff64.js";var l=e(t()),u=s();function d(e){e.preventDefault()}function f(){let{content:e}=r(),{t,lang:s,tx:f}=o(),p=i(e),m=n.map(e=>({...e,items:p.filter(t=>t.cat===e.en)})).filter(e=>e.items.length>0),[h,g]=(0,l.useState)(null);return(0,u.jsxs)(`div`,{className:`pb-20`,children:[(0,u.jsx)(a,{kicker:t(`worksKicker`),title:f(e.portfolioTitle,`portfolioTitle`),lede:f(e.portfolioLede,`portfolioLede`)}),(0,u.jsxs)(`div`,{className:`mx-auto max-w-6xl space-y-14 px-4`,children:[m.map(n=>(0,u.jsxs)(`section`,{children:[(0,u.jsx)(`h2`,{className:`font-serif text-3xl leading-none`,children:s===`bn`?e.bn[`section.${n.en}`]||n.bn:n.en}),(0,u.jsx)(`div`,{className:`mt-5 grid gap-6 md:grid-cols-2 lg:grid-cols-3`,children:n.items.map(e=>(0,u.jsxs)(`article`,{className:`overflow-hidden rounded-card border border-line bg-paper-2`,children:[(0,u.jsx)(`button`,{type:`button`,onClick:()=>g(e),className:`block w-full text-left`,children:(0,u.jsx)(`img`,{src:e.img,alt:e.title,draggable:!1,onContextMenu:d,className:`aspect-[4/3] w-full object-cover`})}),(0,u.jsxs)(`div`,{className:`space-y-2 p-5`,children:[(0,u.jsx)(`h3`,{className:`text-sm font-semibold leading-snug`,children:f(e.title,`work.${e.id}.title`)}),(0,u.jsxs)(`dl`,{className:`grid grid-cols-2 gap-1 text-xs text-muted`,children:[(0,u.jsxs)(`div`,{children:[t(`type`),` `,(0,u.jsx)(`span`,{className:`text-ink`,children:f(e.type,`work.${e.id}.type`)})]}),(0,u.jsxs)(`div`,{children:[t(`floors`),` `,(0,u.jsx)(`span`,{className:`text-ink`,children:f(e.floors,`work.${e.id}.floors`)})]}),(0,u.jsxs)(`div`,{children:[t(`style`),` `,(0,u.jsx)(`span`,{className:`text-ink`,children:f(e.style,`work.${e.id}.style`)})]}),(0,u.jsxs)(`div`,{children:[t(`area`),` `,(0,u.jsx)(`span`,{className:`text-ink`,children:f(e.area,`work.${e.id}.area`)})]})]}),(0,u.jsx)(`p`,{className:`text-xs leading-relaxed text-muted`,children:f(e.features,`work.${e.id}.features`)}),(0,u.jsx)(`p`,{className:`text-xs font-semibold`,children:f(e.status,`work.${e.id}.status`)})]})]},e.id))})]},n.en)),m.length===0&&(0,u.jsx)(`p`,{className:`text-sm text-muted`,children:t(`empty`)})]}),h&&(0,u.jsxs)(`div`,{className:`fixed inset-0 z-50 flex items-center justify-center bg-night/90 p-4`,onClick:()=>g(null),role:`presentation`,children:[(0,u.jsx)(`button`,{type:`button`,"aria-label":t(`close`),className:`absolute top-4 right-4 flex size-11 items-center justify-center rounded-full bg-foam text-night`,onClick:()=>g(null),children:(0,u.jsx)(c,{className:`size-5`})}),(0,u.jsx)(`img`,{src:h.img,alt:h.title,draggable:!1,onContextMenu:d,className:`max-h-[88vh] max-w-[92vw] rounded-2xl object-contain`,onClick:e=>e.stopPropagation()})]})]})}export{f as component};
+import{O as e,T as t,b as categories,d as useContent,g as getProjects,t as Header,u as useLanguage,w as jsxRuntime,x as CloseIcon}from"./index-C8Z3Ff64.js";
+const React=e(t()),{jsx,jsxs}=jsxRuntime();
+const FEATURED_ID="uas-exterior-urban-apartment";
+const FEATURED_FALLBACK={"id":"uas-exterior-urban-apartment","img":"/media/portfolio/uas-exterior-urban-apartment.webp","title":"Urban Apartment Residence","cat":"Exterior","type":"Residential","floors":"Not specified","style":"Contemporary","area":"Not specified","features":"Layered massing, contrasting facade accents, balconies and landscape setting.","status":"3D Visualization"};
+function preventMenu(event){event.preventDefault()}
+function Portfolio(){
+ const {content,ready}=useContent();
+ const {t,lang,tx}=useLanguage();
+ const all=getProjects(content);
+ const featured=all.find(project=>project.id===FEATURED_ID)||(!ready?FEATURED_FALLBACK:all.find(project=>project.cat==="Exterior")||all[0]);
+ const ordered=[...categories].sort((a,b)=>(a.en==="Exterior"?-1:0)-(b.en==="Exterior"?-1:0));
+ const groups=ordered.map(category=>({...category,items:all.filter(project=>project.cat===category.en&&project.id!==featured?.id)})).filter(category=>category.items.length);
+ const [selected,setSelected]=React.useState(null);
+ const closeRef=React.useRef(null);
+ React.useEffect(()=>{
+  if(!selected)return;
+  const active=document.activeElement,oldOverflow=document.body.style.overflow;
+  document.body.style.overflow="hidden";closeRef.current?.focus();
+  const keydown=event=>{if(event.key==="Escape"){event.preventDefault();setSelected(null)}else if(event.key==="Tab"){event.preventDefault();closeRef.current?.focus()}};
+  document.addEventListener("keydown",keydown);
+  return()=>{document.removeEventListener("keydown",keydown);document.body.style.overflow=oldOverflow;active?.focus?.()};
+ },[selected]);
+ const translated=(project,field)=>tx(project[field],"work."+project.id+"."+field);
+ const textLabel=(english,bengali)=>lang==="bn"?bengali:english;
+ const imageButton=(project,isFeatured=false)=>jsx("button",{type:"button",className:"uas-project-media"+(isFeatured?" uas-project-media--featured":""),"aria-label":textLabel("View full image: ","সম্পূর্ণ ছবি দেখুন: ")+translated(project,"title"),onClick:()=>setSelected(project),children:jsx("img",{src:project.img,alt:translated(project,"title"),draggable:false,onContextMenu:preventMenu,loading:isFeatured?"eager":"lazy",decoding:"async",...(isFeatured?{fetchPriority:"high"}:{})})});
+ const details=project=>jsxs("dl",{className:"uas-project-details",children:["type","floors","style","area"].map(field=>jsxs("div",{children:[t(field)," ",jsx("span",{children:translated(project,field)})]},field))});
+ const card=(project,isFeatured=false)=>jsxs("article",{className:"uas-project-card"+(isFeatured?" uas-project-card--featured":""),children:[imageButton(project,isFeatured),jsxs("div",{className:"uas-project-copy",children:[jsxs("div",{className:"uas-project-titleline",children:[jsx("h3",{children:translated(project,"title")}),jsx("span",{className:"uas-project-status",children:translated(project,"status")})]}),details(project),jsx("p",{className:"uas-project-description",children:translated(project,"features")})]})]},project.id);
+ return jsxs("div",{className:"pb-20",children:[
+  jsx(Header,{kicker:t("worksKicker"),title:tx(content.portfolioTitle,"portfolioTitle"),lede:tx(content.portfolioLede,"portfolioLede")}),
+  jsxs("div",{className:"uas-portfolio-showcase",children:[
+   featured&&jsxs("section",{className:"uas-featured-project",children:[jsx("h2",{className:"uas-showcase-heading",children:textLabel("Featured Project","নির্বাচিত প্রকল্প")}),card(featured,true)]}),
+   groups.map(group=>jsxs("section",{className:"uas-gallery-section",children:[jsx("h2",{className:"uas-showcase-heading",children:lang==="bn"?content.bn["section."+group.en]||group.bn:group.en}),jsx("div",{className:"uas-project-grid",children:group.items.map(project=>card(project))})]},group.en)),
+   !featured&&groups.length===0&&jsx("p",{className:"text-sm text-muted",children:t("empty")})
+  ]}),
+  selected&&jsxs("div",{className:"uas-image-dialog",role:"dialog","aria-modal":true,"aria-label":translated(selected,"title"),onClick:()=>setSelected(null),children:[jsx("button",{type:"button",ref:closeRef,"aria-label":t("close"),className:"uas-image-close",onClick:()=>setSelected(null),children:jsx(CloseIcon,{className:"size-5"})}),jsx("img",{src:selected.img,alt:translated(selected,"title"),draggable:false,onContextMenu:preventMenu,onClick:event=>event.stopPropagation()})]})
+ ]})
+}
+export{Portfolio as component};
