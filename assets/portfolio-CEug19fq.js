@@ -6,10 +6,10 @@ function preventMenu(event){event.preventDefault()}
 function Portfolio(){
  const {content,ready}=useContent();
  const {t,lang,tx}=useLanguage();
- const all=getProjects(content);
+ const all=getProjects(content).filter(project=>project.id!=="night"&&project.img!=="/media/work-night.jpg");
  const featured=all.find(project=>project.id===FEATURED_ID)||(!ready?FEATURED_FALLBACK:all.find(project=>project.cat==="Exterior")||all[0]);
  const ordered=[...categories].sort((a,b)=>(a.en==="Exterior"?-1:0)-(b.en==="Exterior"?-1:0));
- const groups=ordered.map(category=>({...category,items:all.filter(project=>project.cat===category.en&&project.id!==featured?.id)})).filter(category=>category.items.length);
+ const groups=ordered.map(category=>({...category,items:all.filter(project=>project.cat===category.en&&project.id!==featured?.id).sort((a,b)=>category.en==="Exterior"?Number(a.id==="apt")-Number(b.id==="apt"):0)})).filter(category=>category.items.length);
  const [selected,setSelected]=React.useState(null);
  const closeRef=React.useRef(null);
  React.useEffect(()=>{

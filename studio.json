@@ -248,18 +248,6 @@
       "status": "Render"
     },
     {
-      "id": "night",
-      "img": "/media/work-night.jpg",
-      "title": "Exterior Render – Night Perspective",
-      "cat": "Exterior",
-      "type": "Residential",
-      "floors": "G+3",
-      "style": "Modern Minimal",
-      "area": "2,800 sft",
-      "features": "LED façade, balconies, parking",
-      "status": "Render"
-    },
-    {
       "id": "uas-exterior-layered-balcony",
       "img": "/media/portfolio/uas-exterior-layered-balcony.webp",
       "title": "Layered Balcony Residence",
