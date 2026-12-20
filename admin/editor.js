@@ -38,8 +38,8 @@ async function init(){
   if(!response.ok) throw Error("Content could not be loaded.");
   const source=await response.json();
   if (!source || typeof source !== "object" || Array.isArray(source)) throw Error("Invalid content root.");
+  if (!safeTree(source) || Object.keys(source).length === 0) throw Error("Invalid content structure.");
   original=clean(source);
-  if (!safeTree(original) || Object.keys(original).length === 0) throw Error("Invalid content structure.");
   draft=structuredClone(original);
   for(const key of Object.keys(original)){const option=document.createElement("option");option.value=key;option.textContent=key;$("section").append(option);}
   show(); $("controls").disabled=false; status("Draft loaded. No changes are published.");
