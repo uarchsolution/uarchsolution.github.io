@@ -39,6 +39,8 @@ function validateSection(key, value) {
   }
   if (["logoLockup","logoMark","heroImage"].includes(key) && value !== "" && !imagePath(value)) throw Error("Use a local /media/ raster image path.");
   if (["construction","design"].includes(key) && value.some(item => !Number.isFinite(item.rate) || item.rate <= 0)) throw Error("Rates must be positive finite numbers.");
+  if (["phonePrimary","phoneSecondary"].includes(key) && !/^\+8801[3-9]\d{2}-?\d{6}$/.test(value)) throw Error("Use a valid Bangladesh mobile number in international format.");
+  if (key === "email" && !/^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/.test(value)) throw Error("Use a plain email address without URL parameters.");
   if (["mapLat","mapLng"].includes(key) && (!nonempty(value) || !/^-?\d+(?:\.\d+)?$/.test(value) || Math.abs(Number(value)) > (key === "mapLat" ? 90 : 180))) throw Error("Invalid map coordinate.");
 }
 function validateDraft(candidate) {
