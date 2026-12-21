@@ -7,10 +7,11 @@ function clean(value) {
   if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).filter(([k])=>!blocked.has(k)).map(([k,v])=>[k,clean(v)]));
   return value;
 }
-function safeTree(value) {
-  if (Array.isArray(value)) return value.every(safeTree);
+function safeTree(value, depth = 0) {
+  if (depth > 32) return false;
+  if (Array.isArray(value)) return value.every(item => safeTree(item, depth + 1));
   if (value !== null && typeof value === "object")
-    return Object.entries(value).every(([k,v]) => !blocked.has(k) && safeTree(v));
+    return Object.entries(value).every(([k,v]) => !blocked.has(k) && safeTree(v, depth + 1));
   return typeof value !== "number" || Number.isFinite(value);
 }
 function sameShape(a,b) {
@@ -40,6 +41,13 @@ function validateSection(key, value) {
   if (["construction","design"].includes(key) && value.some(item => !Number.isFinite(item.rate) || item.rate <= 0)) throw Error("Rates must be positive finite numbers.");
   if (["mapLat","mapLng"].includes(key) && (!nonempty(value) || !/^-?\d+(?:\.\d+)?$/.test(value) || Math.abs(Number(value)) > (key === "mapLat" ? 90 : 180))) throw Error("Invalid map coordinate.");
 }
+function validateDraft(candidate) {
+  if (!safeTree(candidate) || !sameShape(original,candidate)) throw Error("Invalid draft structure.");
+  for (const [key,value] of Object.entries(candidate)) validateSection(key,value);
+  const serialized=JSON.stringify(candidate,null,2)+"\n";
+  if (serialized.length > 1000000) throw Error("Draft exceeds total size limit.");
+  return serialized;
+}
 function status(message){ $("status").textContent=message; }
 function show(){const key=$("section").value; $("value").value=JSON.stringify(draft[key],null,2);}
 function apply(){
@@ -49,13 +57,17 @@ function apply(){
   const value=JSON.parse($("value").value);
   if(!sameShape(original[key],value)) throw Error("Content structure must match the original. Empty source arrays require a reviewed schema before adding items.");
   validateSection(key,value);
-  draft[key]=clean(value);
+  const candidate={...draft,[key]:clean(value)};
+  validateDraft(candidate);
+  draft=candidate;
 }
 function run(fn){try{fn()}catch(e){status(e.message)}}
 async function init(){
   const response=await fetch("../studio.json",{cache:"no-store",credentials:"omit"});
   if(!response.ok) throw Error("Content could not be loaded.");
-  const source=await response.json();
+  const raw=await response.text();
+  if (raw.length > 1000000) throw Error("Content exceeds draft size limit.");
+  const source=JSON.parse(raw);
   if (!source || typeof source !== "object" || Array.isArray(source)) throw Error("Invalid content root.");
   if (!safeTree(source) || Object.keys(source).length === 0) throw Error("Invalid content structure.");
   original=clean(source);
@@ -66,5 +78,5 @@ async function init(){
 $("section").addEventListener("change",show);
 $("apply").addEventListener("click",()=>run(()=>{apply();status("Section saved in memory.");}));
 $("reset").addEventListener("click",()=>run(()=>{if(confirm("Discard all draft changes?")){draft=structuredClone(original);show();status("Draft reset.");}}));
-$("export").addEventListener("click",()=>run(()=>{apply();const url=URL.createObjectURL(new Blob([JSON.stringify(draft,null,2)+"\n"],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="studio.draft.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status("Draft exported for review. Nothing published.");}));
+$("export").addEventListener("click",()=>run(()=>{apply();const url=URL.createObjectURL(new Blob([validateDraft(draft)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="studio.draft.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status("Draft exported for review. Nothing published.");}));
 init().catch(e=>status(e.message));
