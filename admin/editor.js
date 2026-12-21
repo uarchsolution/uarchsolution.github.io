@@ -63,7 +63,7 @@ function apply(){
 }
 function run(fn){try{fn()}catch(e){status(e.message)}}
 async function init(){
-  const response=await fetch("../studio.json",{cache:"no-store",credentials:"omit"});
+  const response=await fetch("../studio.json",{cache:"no-store",credentials:"omit",redirect:"error"});
   if(!response.ok) throw Error("Content could not be loaded.");
   const raw=await response.text();
   if (raw.length > 1000000) throw Error("Content exceeds draft size limit.");
@@ -71,6 +71,7 @@ async function init(){
   if (!source || typeof source !== "object" || Array.isArray(source)) throw Error("Invalid content root.");
   if (!safeTree(source) || Object.keys(source).length === 0) throw Error("Invalid content structure.");
   original=clean(source);
+  validateDraft(original);
   draft=structuredClone(original);
   for(const key of Object.keys(original)){const option=document.createElement("option");option.value=key;option.textContent=key;$("section").append(option);}
   show(); $("controls").disabled=false; status("Draft loaded. No changes are published.");
