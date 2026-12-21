@@ -2,34 +2,34 @@
   "phonePrimary": "+8801352-693918",
   "phoneSecondary": "+8801641-453615",
   "email": "uarchsolution@gmail.com",
-  "address1": "Dr S K Ln, Katnarpara,",
+  "address1": "Coronation School Lane, Katnarpara,",
   "address2": "Bogura – 5800, Bangladesh.",
   "hours": "Every day, 10:00 AM – 8:00 PM (Asia/Dhaka). Online meetings in any time zone.",
-  "about": "Urban and Architect Solution opened in late 2020 and received its trade license in 2021 from Bogura Municipality, now Bogura City Corporation. Led by Architect Md Mahmudul Hasan. From a desk in Katnarpara to municipal approval sheets, footing details, and homes clients actually move into.",
+  "about": "Established in January 2020 in Bogura, Bangladesh, Urban and Architect Solution (UAS) integrates architectural design, structural planning, interior design, visualization and construction consultancy. The practice received its trade license in 2021.",
   "brand": "Urban and Architect Solution",
-  "assistantName": "UAS AI ASSISTANT",
-  "nudge": "Hello! I'm the UAS AI Assistant. How can I help you today?",
+  "assistantName": "UAS Studio Assistant",
+  "nudge": "Hello! How can UAS help with your project?",
   "welcome": "What type of design or service are you looking for?",
   "principal": "Ar. Md Mahmudul Hasan",
   "licenseNote": "Trade License 2021, Bogura Municipality",
-  "aboutExtra": "Led by Architect Md Mahmudul Hasan, UAS stands for honest drawings, buildable structures, and spaces that breathe. We don’t only design buildings. We design the way a household will actually live.",
+  "aboutExtra": "Our development direction includes architectural research, project feasibility, GIS-based spatial analysis and land-use planning. We aim to support climate-responsive design and resource efficiency, informed by SDGs 9, 11, 12 and 13.",
   "homeTitle": "Drawings that can be approved, priced, and built.",
   "homeAboutKicker": "ABOUT UAS — EST 2020",
-  "homeAboutTitle": "Late 2020 opened, licensed 2021.",
+  "homeAboutTitle": "Established in January 2020, licensed in 2021.",
   "servicesTitle": "Six ways a drawing becomes a building.",
   "servicesLede": "From the first plan to handover. One studio, one number, no hand-off between strangers.",
   "portfolioTitle": "Transforming Ideas into Spaces.",
   "portfolioLede": "Since 2020, UAS has undertaken a diverse range of architectural, structural and interior design projects. This portfolio presents a selection of our work, with more projects from our extensive collection to be showcased over time.",
-  "interiorTitle": "From shell to soul.",
-  "interiorLede": "Rooms measured to real Bogura plans, including the 57 by 39 and 49 ft sheets, not a catalogue grid.",
-  "coverageTitle": "Local roots and worldwide drawings.",
-  "coverageLede": "UAS — is works nationwide and abroad. The workspace is wherever the drawing is.",
-  "coverageQuote": "Local enough for a Pourashava. Global enough to review a plan.",
+  "interiorTitle": "Interior design & spatial planning",
+  "interiorLede": "Practical interior design for homes and workplaces, from space planning to materials, lighting and 3D visualization.",
+  "coverageTitle": "Local expertise. Nationwide reach. Global collaboration.",
+  "coverageLede": "Based in Bogura, UAS offers local consultation and remote design collaboration across Bangladesh and internationally, subject to project requirements.",
+  "coverageQuote": "Service availability is not a record of completed projects. Site visits and local approvals are assessed individually.",
   "contactTitle": "Come to the lane, leave with a plan.",
   "contactLede": "Bogura studio, or a video call. The number is the same either way.",
   "calculatorTitle": "Price the plot, not a guess.",
   "calculatorLede": "Length × width, setback, parking ground, then a 10-line BOQ. Still a starting number — not a contract.",
-  "aboutTitle": "Late 2020 opened, licensed 2021.",
+  "aboutTitle": "Architecture, planning & responsible design",
   "mapLat": "24.85565",
   "mapLng": "89.36931",
   "services": [
@@ -135,7 +135,7 @@
   "faqs": [
     {
       "q": "What is your approval process for Pouroshova/City Corporation?",
-      "a": "We prepare Ammonia Blue Print, setback and height compliance as per the current BNBC rules, a digital plot map."
+      "a": "We prepare approval drawings, setback and height compliance as per the current BNBC rules, a digital plot map."
     },
     {
       "q": "Do you provide agreement-based turnkey construction?",
@@ -147,7 +147,7 @@
     },
     {
       "q": "Do you work outside?",
-      "a": "Yes. We do, Drawings, renders, and reviews are delivered online across Banglades and abroad. Site visits are arranged when the job needs them."
+      "a": "Yes. Drawings, renders, and reviews are delivered online across Bangladesh and abroad. Site visits are arranged when the job needs them."
     }
   ],
   "projects": [
@@ -330,118 +330,198 @@
       "area": "Not specified",
       "features": "Layered massing, contrasting facade accents, balconies and landscape setting.",
       "status": "3D Visualization"
+    },
+    {
+      "id": "uas-exterior-terracotta-residence",
+      "img": "/media/portfolio/uas-exterior-terracotta-residence.webp",
+      "title": "Terracotta Brick Residence",
+      "cat": "Exterior",
+      "type": "Residential",
+      "floors": "Not specified",
+      "style": "Contemporary",
+      "area": "Not specified",
+      "features": "Exposed brick accents and layered balconies.",
+      "status": "3D Visualization"
+    },
+    {
+      "id": "uas-anas-front-view",
+      "img": "/media/portfolio/uas-anas-front-view.webp",
+      "title": "Residential Exterior – Front View",
+      "cat": "Exterior",
+      "type": "Residential",
+      "floors": "Not specified",
+      "style": "Contemporary",
+      "area": "Not specified",
+      "features": "Central brick facade and dark balcony railings.",
+      "status": "3D Visualization"
     }
   ],
   "interiors": [
     {
       "id": "res",
-      "label": "Residential",
-      "desc": "Warm living, seamless circulation, concealed storage.",
-      "img": "/media/work-spiral.jpg"
+      "label": "Residential Interior",
+      "desc": "Functional layouts, comfortable living spaces and coordinated finishes.",
+      "img": ""
     },
     {
       "id": "com",
-      "label": "Commercial",
-      "desc": "Retail and office — efficiency that still carries the brand.",
-      "img": "/media/work-box.jpg"
+      "label": "Commercial & Office",
+      "desc": "Workplace and retail layouts tailored to operational needs.",
+      "img": ""
+    },
+    {
+      "id": "space",
+      "label": "Space Planning",
+      "desc": "Furniture layouts, circulation and space utilization.",
+      "img": ""
     },
     {
       "id": "kit",
-      "label": "Modular Kitchen",
-      "desc": "9'6\"×9' optimized L-shape, drawn to the actual plan.",
-      "img": "/media/work-plan-ground.jpg"
+      "label": "Kitchen & Cabinet Design",
+      "desc": "Storage planning, cabinetry and practical work zones.",
+      "img": ""
     },
     {
       "id": "ceil",
-      "label": "False Ceiling",
-      "desc": "Cove lighting, acoustic panels, quiet lines.",
-      "img": "/media/work-night.jpg"
-    },
-    {
-      "id": "light",
-      "label": "Lighting",
-      "desc": "Layered ambient, task, and accent — including waterfall light.",
-      "img": "/media/work-villa.jpg"
+      "label": "Lighting & Ceiling",
+      "desc": "Coordinated lighting concepts and ceiling layouts.",
+      "img": ""
     },
     {
       "id": "furn",
-      "label": "Furniture",
-      "desc": "Custom teak and modular pieces measured to your drawing, not a catalogue.",
-      "img": "/media/work-plan-first.jpg"
+      "label": "Furniture & Materials",
+      "desc": "Furniture specifications, finishes and material selection.",
+      "img": ""
+    },
+    {
+      "id": "visual",
+      "label": "Interior 3D Visualization",
+      "desc": "Concept visualization to support design decisions.",
+      "img": ""
     }
   ],
   "timeline": [
     {
-      "year": "Late 2020",
-      "title": "Studio opened",
-      "desc": "Started at Katnarpara with hand drawings and site supervision."
+      "year": "January 2020",
+      "title": "Practice established",
+      "desc": "UAS established in Bogura."
     },
     {
       "year": "2021",
       "title": "Trade license",
-      "desc": "Bogura Municipality license issued — the official journey."
+      "desc": "Trade license received."
     },
     {
-      "year": "2021–2026",
-      "title": "100+ approvals",
-      "desc": "Residential, duplex, and shop-cum-residence across the district."
-    },
-    {
-      "year": "2025–26",
-      "title": "City Corporation era",
-      "desc": "New BNBC rules, digital submissions, 3D, and itemised BOQ."
+      "year": "Future direction",
+      "title": "Research & sustainability",
+      "desc": "Developing research, feasibility, spatial analysis and responsible design capabilities."
     }
   ],
   "coverageModes": [
     {
-      "title": "Online collaboration",
-      "desc": "Zoom, Meet, WhatsApp, Drive — live reviews, markup, daily updates."
+      "title": "Local practice",
+      "desc": "Bogura-based consultation, site assessment and project-specific supervision."
     },
     {
-      "title": "Remote design",
-      "desc": "Floor plan to 3D, structure to BOQ, delivered as files you can build from."
+      "title": "Nationwide design",
+      "desc": "Remote architectural design, technical documentation and coordinated reviews across Bangladesh."
     },
     {
-      "title": "Worldwide delivery",
-      "desc": "PDF, DWG, renders, and walkthroughs. Your local contractor executes."
+      "title": "International collaboration",
+      "desc": "Online design consultation and digital deliverables, subject to local professional and regulatory requirements."
     },
     {
-      "title": "Freelance flexibility",
-      "desc": "Hourly, fixed fee, or a turnkey agreement. Same drawings either way."
+      "title": "Research & feasibility",
+      "desc": "Developing capabilities in project feasibility, GIS-based spatial studies and land-use planning."
     }
   ],
   "coverageFacts": [
     {
-      "k": "8 divisions",
-      "v": "Bangladesh coverage"
+      "k": "Bogura",
+      "v": "Studio base"
     },
     {
-      "k": "64 districts",
-      "v": "Remote ready"
+      "k": "Bangladesh",
+      "v": "Remote service availability"
     },
     {
-      "k": "Online first",
-      "v": "Worldwide"
+      "k": "International",
+      "v": "Online collaboration"
     },
     {
-      "k": "Cloud files",
-      "v": "DWG / PDF / 3D"
-    },
-    {
-      "k": "Time zones",
-      "v": "Meet when you can"
+      "k": "DWG / PDF / 3D",
+      "v": "Digital deliverables"
     },
     {
       "k": "Site visits",
-      "v": "When the job needs them"
+      "v": "By project agreement"
+    },
+    {
+      "k": "Local approvals",
+      "v": "Jurisdiction-specific review"
     }
   ],
   "bn": {
-    "brand": "আরবার অ্যান্ড আর্কিটেক্ট সলিউশন",
+    "brand": "আরবান অ্যান্ড আর্কিটেক্ট সলিউশন",
     "hours": "প্রতিদিন সকাল ১০টা থেকে রাত ৮টা পর্যন্ত । যেকোনো টাইম জোনে মিটিংয়ে যুক্ত হতে পারবেন।",
-    "address1": "ডাঃ এস কে লেন, কাটনারপাড়া,",
+    "address1": "করোনেশন স্কুল লেন, কাটনারপাড়া,",
     "address2": "বগুড়া - ৫৮০০, বাংলাদেশ।",
-    "homeTitle": "অনুমোদন থেকে নির্মাণ পর্যন্ত — সম্পূর্ণ প্রস্তুত ড্রয়িং।"
+    "homeTitle": "অনুমোদন থেকে নির্মাণ পর্যন্ত — সম্পূর্ণ প্রস্তুত ড্রয়িং।",
+    "homeAboutTitle": "জানুয়ারি ২০২০ সালে প্রতিষ্ঠিত, ২০২১ সালে ট্রেড লাইসেন্সপ্রাপ্ত।",
+    "aboutTitle": "স্থাপত্য, পরিকল্পনা ও দায়িত্বশীল ডিজাইন",
+    "interiorTitle": "ইন্টেরিয়র ডিজাইন ও স্থান পরিকল্পনা",
+    "interiorLede": "বাড়ি ও কর্মক্ষেত্রের কার্যকর ইন্টেরিয়র ডিজাইন—স্পেস প্ল্যানিং, উপকরণ, আলোকসজ্জা ও ৩ডি ভিজ্যুয়ালাইজেশন।",
+    "coverageTitle": "স্থানীয় দক্ষতা, দেশব্যাপী সেবা ও আন্তর্জাতিক সহযোগিতা",
+    "coverageLede": "বগুড়াভিত্তিক প্রতিষ্ঠান হিসেবে প্রকল্পের প্রয়োজন অনুযায়ী দেশব্যাপী ও আন্তর্জাতিক অনলাইন ডিজাইন সহযোগিতা প্রদান করি।",
+    "about": "জানুয়ারি ২০২০ সালে বগুড়ায় প্রতিষ্ঠিত UAS স্থাপত্য, কাঠামোগত পরিকল্পনা, ইন্টেরিয়র, ভিজ্যুয়ালাইজেশন ও নির্মাণ পরামর্শ নিয়ে কাজ করে। ২০২১ সালে ট্রেড লাইসেন্স প্রাপ্ত।",
+    "aboutExtra": "ভবিষ্যৎ লক্ষ্য স্থাপত্য গবেষণা, সম্ভাব্যতা সমীক্ষা, GIS, ভূমি ব্যবহার পরিকল্পনা এবং SDG ৯, ১১, ১২ ও ১৩ অনুসারে টেকসই ডিজাইন চর্চা।",
+    "portfolioTitle": "ভাবনা থেকে বাস্তব পরিসর",
+    "portfolioLede": "২০২০ সাল থেকে UAS বিভিন্ন স্থাপত্য, কাঠামোগত ও ইন্টেরিয়র ডিজাইন প্রকল্পে কাজ করেছে। এখানে আমাদের নির্বাচিত কাজগুলো তুলে ধরা হয়েছে; বিস্তৃত সংগ্রহ থেকে আরও প্রকল্প পর্যায়ক্রমে যুক্ত করা হবে।",
+    "coverageQuote": "সেবার আওতা সম্পন্ন প্রকল্পের তালিকা নয়। সাইট পরিদর্শন ও স্থানীয় অনুমোদনের বিষয় প্রতিটি প্রকল্প অনুযায়ী নির্ধারিত হয়।",
+    "interiorContact": "আপনার ইন্টেরিয়র প্রকল্প নিয়ে আলোচনা করুন",
+    "coverageMapCaption": "বাংলাদেশে স্টুডিও · অনলাইন সহযোগিতা",
+    "room.res.label": "আবাসিক ইন্টেরিয়র",
+    "room.res.desc": "কার্যকর লেআউট, আরামদায়ক বসবাস ও সমন্বিত ফিনিশিং।",
+    "room.com.label": "বাণিজ্যিক ও অফিস",
+    "room.com.desc": "প্রয়োজন অনুযায়ী অফিস ও রিটেইল লেআউট।",
+    "room.space.label": "স্পেস প্ল্যানিং",
+    "room.space.desc": "ফার্নিচার বিন্যাস, চলাচল ও জায়গার সর্বোত্তম ব্যবহার।",
+    "room.kit.label": "কিচেন ও ক্যাবিনেট ডিজাইন",
+    "room.kit.desc": "স্টোরেজ পরিকল্পনা, ক্যাবিনেট ও ব্যবহারিক কাজের স্থান।",
+    "room.ceil.label": "আলোকসজ্জা ও সিলিং",
+    "room.ceil.desc": "সমন্বিত লাইটিং পরিকল্পনা ও সিলিং লেআউট।",
+    "room.furn.label": "ফার্নিচার ও উপকরণ",
+    "room.furn.desc": "ফার্নিচার স্পেসিফিকেশন, ফিনিশিং ও উপকরণ নির্বাচন।",
+    "room.visual.label": "ইন্টেরিয়র ৩ডি ভিজ্যুয়ালাইজেশন",
+    "room.visual.desc": "ডিজাইন সিদ্ধান্তে সহায়ক কনসেপ্ট ভিজ্যুয়ালাইজেশন।",
+    "year.0.title": "প্রতিষ্ঠা",
+    "year.0.desc": "বগুড়ায় UAS প্রতিষ্ঠিত।",
+    "year.1.title": "ট্রেড লাইসেন্স",
+    "year.1.desc": "ট্রেড লাইসেন্স প্রাপ্ত।",
+    "year.2.title": "গবেষণা ও টেকসই ডিজাইন",
+    "year.2.desc": "গবেষণা, সম্ভাব্যতা, স্থানিক বিশ্লেষণ ও দায়িত্বশীল ডিজাইনের সক্ষমতা গড়ে তোলা।",
+    "mode.0.title": "স্থানীয় সেবা",
+    "mode.0.desc": "বগুড়ায় পরামর্শ, সাইট মূল্যায়ন ও প্রকল্পভিত্তিক তদারকি।",
+    "mode.1.title": "দেশব্যাপী ডিজাইন",
+    "mode.1.desc": "বাংলাদেশজুড়ে অনলাইন স্থাপত্য ডিজাইন, কারিগরি নথি ও পর্যালোচনা।",
+    "mode.2.title": "আন্তর্জাতিক সহযোগিতা",
+    "mode.2.desc": "স্থানীয় পেশাগত ও নিয়ন্ত্রক শর্ত সাপেক্ষে অনলাইন পরামর্শ ও ডিজিটাল ডেলিভারি।",
+    "mode.3.title": "গবেষণা ও সম্ভাব্যতা",
+    "mode.3.desc": "প্রকল্প সম্ভাব্যতা, GIS ভিত্তিক স্থানিক গবেষণা ও ভূমি ব্যবহার পরিকল্পনার সক্ষমতা উন্নয়ন।",
+    "fact.0.k": "বগুড়া",
+    "fact.0.v": "স্টুডিওর অবস্থান",
+    "fact.1.k": "বাংলাদেশ",
+    "fact.1.v": "অনলাইন সেবা",
+    "fact.2.k": "আন্তর্জাতিক",
+    "fact.2.v": "অনলাইন সহযোগিতা",
+    "fact.3.v": "ডিজিটাল ডেলিভারি",
+    "fact.4.k": "সাইট পরিদর্শন",
+    "fact.4.v": "প্রকল্প চুক্তি অনুযায়ী",
+    "fact.5.k": "স্থানীয় অনুমোদন",
+    "fact.5.v": "এলাকাভিত্তিক পর্যালোচনা",
+    "year.0.year": "জানুয়ারি ২০২০",
+    "year.1.year": "২০২১",
+    "year.2.year": "ভবিষ্যৎ লক্ষ্য"
   },
   "labels": {
     "about": {
@@ -455,9 +535,5 @@
   },
   "logoLockup": "",
   "logoMark": "",
-  "heroImage": "",
-  "gate": {
-    "salt": "c9f88cc62d84b50b366a9b7f5ed66906",
-    "hash": "036a47515520a6388535a3a4339cc4930ee78e72cd084f02cc807cb774209d9a"
-  }
+  "heroImage": ""
 }
