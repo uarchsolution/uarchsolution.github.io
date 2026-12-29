@@ -1,3 +1,32 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"><title>UAS Studio — Draft Editor</title><link rel="stylesheet" href="./editor.css"><script type="module" src="./editor.js"></script></head>
-<body><main><header><img src="../media/logo-mark.png" alt="UAS" width="48" height="48"><div><h1>Studio content editor</h1><p>Urban and Architect Solution</p></div></header><p>Edit public website content locally. Save each edited section, then export the draft for reviewed publication through GitHub. Do not enter passwords, access tokens or private client information.</p><fieldset id="controls" disabled><legend>Content draft</legend><label for="section">Content section</label><select id="section"></select><label for="value">Editable JSON (English and Bangla supported)</label><p class="hint">To add a portfolio project, copy an existing project object, assign a unique ID and use an approved image already uploaded under /media/. Preserve the field names.</p><textarea id="value" rows="18" spellcheck="false"></textarea><label for="import">Import an exported draft (optional)</label><input id="import" type="file" accept=".json,application/json"><div class="actions"><button id="apply" type="button">Save section</button><button id="export" type="button">Export draft</button><button id="reset" type="button">Reset draft</button></div></fieldset><p id="status" role="status" aria-live="polite">Loading content…</p><a href="../">Return to website</a></main></body></html>
+<html lang="bn"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>UAS Studio • ওয়েবসাইট প্যানেল</title>
+<link rel="stylesheet" href="./editor.css"><script type="module" src="./editor.js"></script></head>
+<body>
+<header><div class="wrap bar"><img src="../media/logo-mark.png" alt="" width="42" height="42"><strong>UAS Studio</strong><a href="../" target="_blank" rel="noopener">ওয়েবসাইট দেখুন</a></div></header>
+<main class="wrap">
+<nav><button id="work">পোর্টফোলিও</button><button id="site">সাইটের তথ্য</button><button id="files">খসড়া ও প্রকাশ</button></nav>
+<p id="status" role="status">তথ্য আনা হচ্ছে…</p>
+<section id="portfolio" hidden>
+<div class="bar"><h1>প্রজেক্ট <small id="count"></small></h1><button class="primary" id="add">＋ নতুন প্রজেক্ট</button></div>
+<div class="filters"><input id="search" type="search" placeholder="নাম, এলাকা বা ধরন দিয়ে খুঁজুন" aria-label="প্রজেক্ট খুঁজুন"><select id="category" aria-label="ক্যাটাগরি"></select></div>
+<div id="cards"></div>
+</section>
+<section id="content" hidden><h1>সাইটের তথ্য</h1><div class="box"><label>কোন অংশ বদলাবেন?<select id="section"></select></label><div id="fields"></div><button class="primary" id="apply">খসড়ায় রাখুন</button></div></section>
+<section id="backup" hidden><h1>খসড়া ও প্রকাশ</h1>
+<div class="box"><h2>১. পরিবর্তন যাচাই করুন</h2><p id="summary"></p><p>খসড়া এই ব্রাউজারে থাকে। ব্রাউজারের ডেটা মুছলে খসড়াও মুছে যাবে। গোপন তথ্য রাখবেন না।</p>
+<h2>২. ফাইল নামান</h2><p>পরিবর্তিত তথ্য এবং নিচে থাকা প্রতিটি নতুন ছবি আলাদা করে নামান।</p>
+<div id="downloads"></div><button id="export" class="primary">তথ্য নামান (.json)</button>
+<h2>৩. রিভিউ করে প্রকাশ করুন</h2><p>GitHub-এ আলাদা ব্রাঞ্চে নতুন ছবিগুলো একই নামে media/portfolio/ ফোল্ডারে রাখুন। তথ্যের ফাইলটি studio.json নামে মূল ফোল্ডারে রাখুন। সর্বশেষ সাইটের সঙ্গে পরিবর্তন মিলিয়ে দেখে অনুমোদনের পর মার্জ করুন।</p>
+<a href="https://github.com/uarchsolution/uarchsolution.github.io" target="_blank" rel="noopener">GitHub খুলুন</a>
+<hr><h2>অন্য ডিভাইসে কাজ চালাতে</h2><button id="bundle">ছবিসহ ব্যাকআপ নামান</button><label>ব্যাকআপ বা আগের খসড়া খুলুন (.json)<input id="import" type="file" accept=".json,application/json"></label><p>ব্যাকআপে নতুন ছবিগুলোও থাকে। প্রকাশের জন্য শুধু ২ নম্বর ধাপের ফাইল ব্যবহার করুন।</p><button id="reset" class="danger">খসড়া বাতিল করুন</button></div></section>
+</main>
+<dialog id="editor"><div class="bar"><h2 id="heading"></h2><button id="close" aria-label="বন্ধ করুন">✕</button></div>
+<img id="preview" alt="প্রজেক্টের ছবি" hidden>
+<label>ছবি বাছুন (JPG, PNG, WEBP, AVIF · সর্বোচ্চ ১০ MB)<input id="photo" type="file" accept="image/jpeg,image/webp,image/png,image/avif"></label>
+<div id="form"></div><p id="error" role="alert"></p>
+<div class="bar"><button class="danger" id="remove">বাদ দিন</button><button id="save" class="primary">খসড়ায় রাখুন</button></div></dialog>
+</body></html>
