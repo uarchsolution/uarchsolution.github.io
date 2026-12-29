@@ -64,38 +64,213 @@ function validateDraft(candidate) {
   return serialized;
 }
 function status(message){ $("status").textContent=message; }
-let currentKey="";
-function show(){const key=$("section").value; currentKey=key; $("value").value=JSON.stringify(draft[key],null,2);}
-function switchSection(){const next=$("section").value;if(!currentKey||next===currentKey)return;const edited=$("value").value!==JSON.stringify(draft[currentKey],null,2);if(edited&&!confirm("Discard unsaved changes in this section? Save the section first to keep them.")){$("section").value=currentKey;return;}show();}
-function apply(){
-  const key=$("section").value;
-  if (!Object.hasOwn(original,key)) throw Error("Unknown section.");
-  if ($("value").value.length > 1000000) throw Error("Section exceeds draft size limit.");
-  const value=JSON.parse($("value").value);
-  if(!sectionShape(key,value)) throw Error("Content structure must match the section schema.");
-  validateSection(key,value);
-  const candidate={...draft,[key]:clean(value)};
-  validateDraft(candidate);
-  draft=candidate;
+
+const categories=["Exterior","3D Render","Architectural Drawing","Structural Design","Interior Design","Approval Sheet"];
+const names={projects:'প্রজেক্ট',title:'নাম',cat:'ক্যাটাগরি',floors:'তলা',area:'আয়তন',type:'ধরন',style:'স্টাইল',features:'বিশেষত্ব',status:'কাজের অবস্থা',phonePrimary:'প্রধান ফোন',phoneSecondary:'অন্য ফোন',email:'ইমেইল',address1:'ঠিকানা ১',address2:'ঠিকানা ২',hours:'অফিসের সময়',about:'আমাদের সম্পর্কে',services:'সেবা',design:'ডিজাইন রেট',construction:'নির্মাণ রেট',faqs:'প্রশ্নোত্তর',interiors:'ইন্টেরিয়র',homeTitle:'হোমপেজ শিরোনাম',heroImage:'প্রধান ছবি',bn:'বাংলা অনুবাদ',labels:'বাংলা ও ইংরেজি',desc:'বিবরণ',rate:'দর',brand:'প্রতিষ্ঠানের নাম'};
+const el=(tag,t)=>{let n=document.createElement(tag);if(t!==undefined)n.textContent=t;return n};
+const options=(s,list)=>list.forEach(k=>s.add(new Option(names[k]||k,k)));
+let db,assets=new Map(),urls=[],pending=false,busy=false,stale=false;
+const key="studio-v1";
+function storage(write){
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction("draft",write?"readwrite":"readonly"),s=tx.objectStore("draft");
+  const req=write?s.put(write,key):s.get(key);
+  tx.oncomplete=()=>resolve(req.result);
+  tx.onabort=()=>reject(Error("খসড়া সংরক্ষণ করা যায়নি।"));
+ });
 }
-function run(fn){try{fn()}catch(e){status(e.message)}}
+function notice(msg,bad=false){status(msg);$("status").classList.toggle("bad",bad)}
+function run(fn){return async()=>{try{await fn()}catch(e){if($("editor").open)$("error").textContent=e.message;else notice(e.message,true)}}}
+function changed(){return Object.keys(original).filter(k=>JSON.stringify(original[k])!==JSON.stringify(draft[k]))}
+function info(){
+ notice((stale?"সাইটের তথ্য বদলেছে। প্রকাশের আগে মিলিয়ে নিন। ":"")+(changed().length?"খসড়া · "+(db?"এই ব্রাউজারে সংরক্ষিত":"শুধু এই ট্যাবে আছে")+"। প্রকাশ হয়নি।":"সাইটের তথ্য দেখছেন। পরিবর্তন খসড়ায় থাকবে।"),stale||!db);
+}
+async function commit(next,files=assets,reset=false){
+ if(busy)throw Error("সংরক্ষণ চলছে।");
+ validateDraft(next);
+ const kept=new Map([...files].filter(([path])=>next.projects.some(p=>p.img===path)));
+ busy=true;
+ try{
+  if(db)await storage({base:reset||!stale?original:null,data:next,files:kept});
+  if(reset)stale=false;
+  draft=next;assets=kept;pending=false;info();render();
+ }finally{busy=false}
+}
+function download(file,name){
+ const a=el("a");a.href=URL.createObjectURL(file);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+}
+function source(path){
+ if(!assets.has(path))return path;
+ const url=URL.createObjectURL(assets.get(path));urls.push(url);return url;
+}
+function action(parent,title,fn,disabled=false){
+ const b=el("button",title);b.onclick=run(fn);b.disabled=disabled;parent.append(b);return b;
+}
+function render(){
+ urls.forEach(url=>URL.revokeObjectURL(url));urls=[];
+ const cards=$("cards"),q=$("search").value.toLowerCase().trim(),cat=$("category").value;
+ cards.replaceChildren();
+ draft.projects.forEach((p,i)=>{
+  if((cat&&cat!==p.cat)||!Object.values(p).join(" ").toLowerCase().includes(q))return;
+  const card=el("article"),img=el("img"),body=el("div"),foot=el("footer");
+  img.alt=p.title;img.src=source(p.img);img.loading="lazy";
+  img.onerror=()=>img.alt="ছবি পাওয়া যায়নি · "+p.img;
+  body.append(el("span",String(i+1).padStart(2,"0")+"   /   "+p.cat),el("b",p.title),el("p",[p.floors,p.area,p.status].join(" · ")));
+  action(foot,"সম্পাদনা",()=>edit(i));
+  for(const [label,to] of [["প্রথমে",0],["ওপরে",i-1],["নিচে",i+1]]){
+   const b=action(foot,label,async()=>{
+    const next=structuredClone(draft);next.projects.splice(to,0,...next.projects.splice(i,1));await commit(next);
+   },to<0||to===i||to>=draft.projects.length);
+   b.title=label==="প্রথমে"?"প্রথমে রাখুন":"এক ধাপ "+label;
+   b.setAttribute("aria-label",b.title);
+  }
+  card.append(img,body,foot);cards.append(card);
+ });
+ $("count").textContent=cards.childElementCount+" / "+draft.projects.length;
+ if(!cards.childElementCount)cards.append(el("p","কোনো প্রজেক্ট মেলেনি।"));
+ $("summary").textContent=changed().map(k=>names[k]||k).join(", ")||"কোনো পরিবর্তন নেই।";
+ $("downloads").replaceChildren();
+ for(const [path,file] of assets)action($("downloads"),"ছবি · "+path.split("/").pop(),()=>download(file,path.split("/").pop()));
+}
+function field(parent,label,obj,k,list){
+ const l=el("label",label),v=obj[k],input=el(list?"select":String(v).length>75?"textarea":"input");
+ if(list)options(input,list);
+ if(typeof v==="number")input.type="number";
+ if(input.tagName==="TEXTAREA")input.rows=4;
+ input.value=v;input.oninput=()=>{obj[k]=typeof v==="number"?input.valueAsNumber:input.value;pending=true};
+ l.append(input);parent.append(l);return input;
+}
+let section,copy;
+function show(){
+ section=$("section").value;copy=structuredClone(draft);const root=$("fields");root.replaceChildren();
+ function walk(obj,k,label){
+  const v=obj[k];
+  if(v&&typeof v==="object"){
+   if(label)root.append(el("h2",label));
+   for(const sub of Object.keys(v)){
+    if(section==="interiors"&&sub==="img")continue;
+    walk(v,sub,Array.isArray(v)?"#"+(Number(sub)+1):names[sub]||sub);
+   }
+  }else field(root,label||names[k]||k,obj,k);
+ }
+ walk(copy,section,"");pending=false;
+}
+function discard(){return !busy&&(!pending||confirm("সংরক্ষণ না করা পরিবর্তন বাদ দেবেন?"))}
+function tab(id){
+ if(!draft||!discard())return;
+ pending=false;info();
+ for(const [button,page] of Object.entries({work:"portfolio",site:"content",files:"backup"})){
+  $(button).setAttribute("aria-pressed",button===id);$(page).hidden=button!==id;
+ }
+ if(id==="site")show();
+}
+let item,index,photo,temp;
+function edit(i){
+ index=i;photo=null;$("save").disabled=false;
+ item=i<0?{id:"uas-"+crypto.randomUUID(),img:"",title:"",cat:$("category").value||categories[0],type:"",floors:"",style:"",area:"",features:"",status:""}:structuredClone(draft.projects[i]);
+ $("heading").textContent=i<0?"নতুন প্রজেক্ট":"প্রজেক্ট সম্পাদনা";
+ $("remove").hidden=i<0;$("error").textContent="";$("photo").value="";
+ $("preview").hidden=!item.img;if(item.img)$("preview").src=source(item.img);
+ const form=$("form"),grid=el("div");grid.className="grid";form.replaceChildren();
+ field(form,names.title,item,"title");form.append(grid);
+ for(const k of ["cat","type","floors","area","style","status"])field(grid,names[k],item,k,k==="cat"?categories:null);
+ field(form,names.features,item,"features");$("editor").showModal();
+}
+function closeEditor(){
+ if(temp)URL.revokeObjectURL(temp);temp=null;pending=false;$("editor").close();
+}
+$("photo").onchange=run(async()=>{
+ const file=$("photo").files[0];if(!file)return;
+ const ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif"}[file.type];
+ if(!ext||file.size>10000000)throw Error("সঠিক ফরম্যাটে ১০ MB-এর মধ্যে ছবি দিন।");
+ $("save").disabled=true;
+ try{const bitmap=await createImageBitmap(file);bitmap.close()}
+ finally{if($("photo").files[0]===file)$("save").disabled=false}
+ if($("photo").files[0]!==file||!$("editor").open)return;
+ if(temp)URL.revokeObjectURL(temp);
+ temp=URL.createObjectURL(file);$("preview").src=temp;$("preview").hidden=false;
+ photo=file;item.img="/media/portfolio/uas-"+crypto.randomUUID()+"."+ext;pending=true;$("error").textContent="";
+});
+$("save").onclick=run(async()=>{
+ if(!item.img)throw Error("একটি ছবি বাছুন।");
+ for(const k of Object.keys(item))if(!item[k].trim())throw Error((names[k]||k)+" লিখুন।");
+ const next=structuredClone(draft),files=new Map(assets);
+ if(photo)files.set(item.img,photo);
+ if(index<0)next.projects.unshift(item);else next.projects[index]=item;
+ await commit(next,files);closeEditor();$("search").value="";$("category").value="";render();
+});
+$("remove").onclick=run(async()=>{
+ if(!confirm("খসড়া থেকে প্রজেক্টটি বাদ দেবেন?"))return;
+ const next=structuredClone(draft);next.projects.splice(index,1);await commit(next);closeEditor();
+});
+$("editor").oncancel=e=>{e.preventDefault();$("close").click()};
+$("close").onclick=()=>{if(discard())closeEditor()};
+$("add").onclick=()=>edit(-1);
+$("section").onchange=()=>{if(discard())show();else $("section").value=section};
+$("apply").onclick=run(async()=>{await commit(structuredClone(copy));show();window.scrollTo(0,0)});
+$("export").onclick=run(()=>download(new Blob([validateDraft(draft)],{type:"application/json"}),"studio.draft.json"));
+$("bundle").onclick=run(async()=>{
+ const pack={version:1,data:draft,images:[]};
+ let size=0;
+ for(const [path,file] of assets){
+  size+=file.size;
+  if(size>60000000)throw Error("ছবি ৬০ MB ছাড়িয়েছে। ধাপ ২ থেকে ফাইলগুলো আলাদা করে নামান।");
+  const data=await new Promise((resolve,reject)=>{
+   const reader=new FileReader();
+   reader.onload=()=>resolve(reader.result.split(",")[1]);
+   reader.onerror=()=>reject(reader.error);
+   reader.readAsDataURL(file);
+  });
+  pack.images.push([path,data]);
+ }
+ download(new Blob([JSON.stringify(pack)],{type:"application/json"}),"UAS-Studio-Backup.json");
+});
+$("import").onchange=run(async()=>{
+ const file=$("import").files[0];$("import").value="";if(!file)return;
+ if(file.size>85000000)throw Error("ফাইলটি অনেক বড়।");
+ const pack=JSON.parse(await file.text()),bundle=pack.version===1;
+ const next=bundle?pack.data:pack;validateDraft(next);
+ const files=new Map(assets);
+ if(bundle){
+  if(!Array.isArray(pack.images)||pack.images.length>300)throw Error("ব্যাকআপ সঠিক নয়।");
+  for(const [path,data] of pack.images){
+   const type={jpg:"jpeg",webp:"webp",png:"png",avif:"avif"}[String(path).split(".").pop()];
+   if(!type||!next.projects.some(p=>p.img===path)||typeof data!=="string"||data.length>13333336)throw Error("ছবি সঠিক নয়।");
+   const blob=new Blob([Uint8Array.from(atob(data),c=>c.charCodeAt(0))],{type:"image/"+type});
+   const bitmap=await createImageBitmap(blob);bitmap.close();files.set(path,blob);
+  }
+ }
+ if(confirm("বর্তমান খসড়া ও অপ্রয়োজনীয় স্থানীয় ছবি সরিয়ে এই ফাইল খুলবেন?"))await commit(next,files);
+});
+$("reset").onclick=run(async()=>{if(confirm("সব খসড়া ও নতুন ছবি বাদ দেবেন?"))await commit(structuredClone(original),new Map(),true)});
+window.onbeforeunload=e=>{if(pending||busy||(!db&&draft&&changed().length)){e.preventDefault();e.returnValue=true}};
 async function init(){
-  const response=await fetch("../studio.json",{cache:"no-store",credentials:"omit",redirect:"error"});
-  if(!response.ok) throw Error("Content could not be loaded.");
-  const raw=await response.text();
-  if (raw.length > 1000000) throw Error("Content exceeds draft size limit.");
-  const source=JSON.parse(raw);
-  if (!source || typeof source !== "object" || Array.isArray(source)) throw Error("Invalid content root.");
-  if (!safeTree(source) || Object.keys(source).length === 0) throw Error("Invalid content structure.");
-  original=clean(source);
-  validateDraft(original);
-  draft=structuredClone(original);
-  for(const key of Object.keys(original)){const option=document.createElement("option");option.value=key;option.textContent=key;$("section").append(option);}
-  show(); $("controls").disabled=false; status("Draft loaded. No changes are published.");
+ const response=await fetch("../studio.json",{cache:"no-store",credentials:"omit",redirect:"error"});
+ if(!response.ok)throw Error("সাইটের তথ্য আনা যায়নি।");
+ const raw=await response.text();if(raw.length>1000000)throw Error("Content exceeds size limit.");
+ original=JSON.parse(raw);validateDraft(original);draft=structuredClone(original);
+ let saved;
+ try{
+  db=await new Promise((resolve,reject)=>{
+   const req=indexedDB.open("uas-studio",1);
+   req.onupgradeneeded=()=>req.result.createObjectStore("draft");
+   req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+  });
+  saved=await storage();
+ }catch{db=null}
+ if(saved){
+  try{
+   validateDraft(saved.data);
+   if(JSON.stringify(saved.data)!==JSON.stringify(saved.base)){
+    stale=JSON.stringify(saved.base)!==JSON.stringify(original);
+    draft=saved.data;assets=saved.files;
+   }
+  }catch{db=null;stale=true}
+ }
+ for(const id of ["work","site","files"])$(id).onclick=()=>tab(id);
+ options($("section"),Object.keys(original).filter(k=>k!=="projects"));
+ $("category").add(new Option("সব ক্যাটাগরি",""));options($("category"),categories);
+ $("search").oninput=render;$("category").onchange=render;
+ tab("work");render();
 }
-$("section").addEventListener("change",switchSection);
-$("apply").addEventListener("click",()=>run(()=>{apply();status("Section saved in memory.");}));
-$("reset").addEventListener("click",()=>run(()=>{if(confirm("Discard all draft changes?")){draft=structuredClone(original);show();status("Draft reset.");}}));
-$("export").addEventListener("click",()=>run(()=>{apply();const url=URL.createObjectURL(new Blob([validateDraft(draft)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="studio.draft.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status("Draft exported for review. Nothing published.");}));
-$("import").addEventListener("change",async()=>{const file=$("import").files[0];if(!file)return;try{if(file.size>1000000)throw Error("Draft exceeds size limit.");const next=JSON.parse(await file.text());validateDraft(next);if(confirm("Replace the current draft with the selected file?")){draft=structuredClone(next);show();status("Draft imported. Nothing published.");}}catch(e){status(e.message)}finally{$("import").value="";}});
-init().catch(e=>status(e.message));
+run(init)();
